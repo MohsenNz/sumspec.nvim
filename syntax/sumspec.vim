@@ -57,12 +57,14 @@ syntax match sumspecNumber '\<\d\+\%(\.\d\+\)\=\>'
 syntax region sumspecString start=+"+ end=+"+ oneline
 
 " A comma separates the arguments of a named pattern: Selected(at, x).
+" The + and - operators also prefix keyed updates: +L[k](...) and -L[k].
 syntax match sumspecOperator '::\|->\|=>\|//\|>>\|==\|!=\|<=\|>=\|[-|*+=<>/,'']'
 
 " A guard, from // up to its ->: dimmed, so the source and target stand
 " out. Its words and a comment keep their colours. A blank line ends a
 " guard with no -> (a parse error).
-syntax region sumspecGuard matchgroup=sumspecOperator start='//' end='\ze->' end='^\s*$' keepend contains=sumspecKeyword,sumspecComment
+syntax region sumspecGuard matchgroup=sumspecOperator start='//' end='\ze->' end='^\s*$' keepend contains=sumspecKeyword,sumspecOtherwise,sumspecComment
+syntax match sumspecOtherwise contained '\%(//\_s*\)\@<=\<otherwise\>\ze\_s*->'
 
 " Last, so that -- wins over the - operator.
 syntax keyword sumspecTodo TODO FIXME XXX contained
@@ -81,6 +83,7 @@ highlight default link sumspecNumber Number
 highlight default link sumspecString String
 highlight default link sumspecOperator Operator
 highlight default link sumspecGuard Comment
+highlight default link sumspecOtherwise Keyword
 highlight default link sumspecAnnotationArgs Comment
 highlight default link sumspecArgBrackets sumspecAnnotationArgs
 highlight default link sumspecArgString sumspecAnnotationArgs
