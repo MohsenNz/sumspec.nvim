@@ -63,7 +63,8 @@ syntax match sumspecOperator '::\|->\|=>\|//\|>>\|==\|!=\|<=\|>=\|[-|*+=<>/,'']'
 " A guard, from // up to its ->: dimmed, so the source and target stand
 " out. Its words and a comment keep their colours. A blank line ends a
 " guard with no -> (a parse error).
-syntax region sumspecGuard matchgroup=sumspecOperator start='//' end='\ze->' end='^\s*$' keepend contains=sumspecKeyword,sumspecOtherwise,sumspecComment
+syntax region sumspecGuard matchgroup=sumspecOperator start='//' end='\ze->' end='^\s*$' keepend contains=sumspecKeyword,sumspecOtherwise,sumspecListLength,sumspecComment
+syntax match sumspecListLength contained '\%([a-z][a-zA-Z0-9_]*\.\)\@<=len\>'
 syntax match sumspecOtherwise contained '\%(//\_s*\)\@<=\<otherwise\>\ze\_s*->'
 
 " Last, so that -- wins over the - operator.
@@ -79,6 +80,7 @@ highlight default link sumspecQualifiedType sumspecType
 highlight default link sumspecQualifiedEvent sumspecEvent
 highlight default link sumspecAnnotation PreProc
 highlight default link sumspecKeyword Keyword
+highlight default link sumspecListLength Keyword
 highlight default link sumspecNumber Number
 highlight default link sumspecString String
 highlight default link sumspecOperator Operator
