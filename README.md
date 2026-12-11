@@ -85,8 +85,16 @@ vim.api.nvim_set_hl(0, "@lsp.type.event.sumspec", { link = "Title" })
 Transition sources and targets get diff-style backgrounds as you edit, even
 before the language server attaches. The `sumspecTransitionSource` and
 `sumspecTransitionTarget` highlight groups use the backgrounds of
-`DiffDelete` and `DiffAdd` by default. Set either highlight group in your
-colorscheme to customize it, or turn the feature off in your `init.lua`:
+`DiffDelete` and `DiffAdd` by default. To use your own colors, set `bg`
+for either highlight group in your colorscheme or after loading it in
+your `init.lua`.
+
+```lua
+vim.api.nvim_set_hl(0, "sumspecTransitionSource", { bg = "#402529" })
+vim.api.nvim_set_hl(0, "sumspecTransitionTarget", { bg = "#203b30" })
+```
+
+To turn transition backgrounds off, add this to your `init.lua`.
 
 ```lua
 vim.g.sumspec_transition_backgrounds = false
