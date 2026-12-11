@@ -13,9 +13,11 @@ setlocal spelloptions+=camel
 " The server's tokens are drawn over the syntax colours: dim the ones
 " inside a guard again after each token update.
 lua require('sumspec.guard').attach(0)
+lua require('sumspec.transition').attach(vim.api.nvim_get_current_buf())
 
 let b:undo_ftplugin = 'setlocal commentstring< comments< spelloptions<'
       \ . ' | exe "lua require(''sumspec.guard'').detach(0)"'
+      \ . ' | exe "lua require(''sumspec.transition'').detach(vim.api.nvim_get_current_buf())"'
 
 " Colours for the language server's semantic tokens. Neovim names a
 " token's group @lsp.type.<type>.<filetype>; without these, many colour
