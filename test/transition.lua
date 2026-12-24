@@ -30,7 +30,7 @@ end
 
 edit({
   "__init :: App(State.Off)",
-  "press .\\ Action : x :: App(State.Off) -> App(State.On) -- :: Fake -> Fake",
+  "press .\\ Action . x :: App(State.Off) -> App(State.On) -- :: Fake -> Fake",
   "  :: App / Items[each #key] => State.On * Count#n // n > 0 -> State.Off * Count(n - 1)",
   '    @effect (":: Fake -> Fake" *',
   '             "=> Fake -> Fake")',
@@ -50,9 +50,11 @@ edit({
   "negative :: Score -> -2.5",
   "finalizeSale",
   [[  .\ SaleId, PaidAmount(#paid)]],
-  "   : sale, -- receipt",
+  "   . sale, -- receipt",
   "     _",
   "  :: Commerce -> Commerce",
+  [[choose .\ core.State.Ready.choice :: X -> Y]],
+  [[skip .\ Flag . _ :: X -> Y]],
 })
 equal(marks(), {
   { 2, "App(State.Off)", source }, { 2, "App(State.On)", target },
@@ -68,6 +70,8 @@ equal(marks(), {
   { 18, 'Label("a")', source }, { 18, '"é"', target },
   { 19, "Score", source }, { 19, "-2.5", target },
   { 24, "Commerce", source }, { 24, "Commerce", target },
+  { 25, "X", source }, { 25, "Y", target },
+  { 26, "X", source }, { 26, "Y", target },
 })
 
 local function syntax(row, text, group)
@@ -80,7 +84,7 @@ local function syntax(row, text, group)
 end
 
 syntax(2, [[.\]], "sumspecOperator")
-syntax(2, ":", "sumspecOperator")
+syntax(22, ".", "sumspecOperator")
 syntax(2, "x", "sumspecInputName")
 syntax(2, "::", "sumspecOperator")
 syntax(2, "App", "sumspecType")
@@ -92,6 +96,9 @@ syntax(22, "-- receipt", "sumspecComment")
 syntax(23, "_", "sumspecOperator")
 syntax(24, "::", "sumspecOperator")
 syntax(24, "Commerce", "sumspecType")
+syntax(25, "Ready", "sumspecVariant")
+syntax(25, "choice", "sumspecInputName")
+syntax(26, "_", "sumspecOperator")
 
 api.nvim_buf_set_lines(0, 0, -1, false, { "press :: A -> B", "XY" })
 api.nvim_exec_autocmds("TextChangedI", { buffer = 0 })

@@ -60,10 +60,10 @@ syntax region sumspecString start=+"+ end=+"+ oneline
 " The + and - operators also prefix keyed updates: +L[k](...) and -L[k].
 syntax match sumspecOperator '\.\\\|::\|->\|=>\|//\|>>\|==\|!=\|<=\|>=\|[-|*+=<>/,'']'
 
-" A single colon introduces the positional bindings. Stop at the first
+" A dot before a lowercase name or _ starts the bindings. Stop at the first
 " transition so names on either side of the arrow keep their own colours.
 syntax region sumspecInputBindings matchgroup=sumspecOperator
-      \ start=':\%(:\)\@!' end='::' end='^\s*$'
+      \ start='\.\ze\%(\_s\|--.*$\)*[a-z_]' end='::' end='^\s*$'
       \ contains=sumspecInputName,sumspecOperator,sumspecComment
 syntax match sumspecInputName contained '\<\l\w*'
 syntax match sumspecOperator contained '\<_\>'
