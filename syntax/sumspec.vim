@@ -28,7 +28,7 @@ syntax match sumspecVariant '\.\s*\zs\u\w*'
 syntax match sumspecEvent '^\l\w*'
 syntax match sumspecNaming '#\l\w*'
 " A qualified name, core.Todos or core.toggleTodo: a name of the base
-" spec imported as core (__imports { core "file" }). Defined after the names
+" spec in __imports or a module in __uses. Defined after the names
 " above, so it wins where it starts.
 syntax match sumspecQualified '\<\l\w*\.\a\w*' contains=sumspecQualifier,sumspecQualifiedType,sumspecQualifiedEvent
 syntax match sumspecQualifier contained '\<\l\w*\ze\.'
@@ -48,7 +48,7 @@ syntax region sumspecArgBrackets contained matchgroup=sumspecAnnotationArgs star
 syntax region sumspecArgBrackets contained matchgroup=sumspecAnnotationArgs start='{' end='}' contains=sumspecArgBrackets,sumspecArgString,sumspecComment
 syntax region sumspecArgString contained start=+"+ end=+"+ oneline
 
-" __atomics, __events, __annotations, __imports, __init, __const, __pattern, __version, ...
+" __module, __uses, __imports, __atomics, __events, __annotations, __init, ...
 syntax match sumspecKeyword '\<__\a\w*'
 " Words only in a guard, a list type or an element path (L[each #x in xs]).
 syntax keyword sumspecKeyword by not and or in each
