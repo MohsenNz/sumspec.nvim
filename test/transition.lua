@@ -40,10 +40,30 @@ local initials = {
   { 1, "A", source }, { 3, "S", target }, { 4, "A", target },
   { 6, "C", source }, { 6, "-", target }, { 6, "I", source }, { 6, "C", target },
 }
-equal(marks(), initials)
+equal(marks(), {
+  { 1, " ", source }, { 3, " ", target }, { 4, " ", target },
+  { 6, " ", source }, { 6, " ", target }, { 6, " ", source }, { 6, " ", target },
+})
 vim.g.sumspec_transition_backgrounds = "first"
 api.nvim_exec_autocmds("TextChanged", { buffer = 0 })
 equal(marks(), initials)
+
+vim.g.sumspec_transition_backgrounds = "space"
+api.nvim_buf_set_lines(0, 0, -1, false, {
+  "press ::App->State",
+  "next ::",
+  "Start ->",
+  "   End",
+  "tab ::\tSource ->\tTarget",
+})
+api.nvim_exec_autocmds("TextChanged", { buffer = 0 })
+equal(marks(), {
+  { 1, "A", source }, { 1, "S", target },
+  { 3, "S", source }, { 4, " ", target },
+  { 5, "\t", source }, { 5, "\t", target },
+})
+local ns = api.nvim_get_namespaces().sumspec_transitions
+equal(api.nvim_buf_get_extmarks(0, ns, { 3, 0 }, { 3, -1 }, {})[1][3], 2)
 
 vim.cmd("bwipeout!")
 vim.g.sumspec_transition_backgrounds = "full"

@@ -82,13 +82,16 @@ so your colour scheme or a `:highlight` command can set them instead:
 vim.api.nvim_set_hl(0, "@lsp.type.event.sumspec", { link = "Title" })
 ```
 
-By default, only the first character of each transition source and target
-gets a background color, even when the pattern spans several lines.
+By default, the plugin highlights the space or tab immediately before
+each transition source and target. If there is no preceding whitespace
+on the same line, it highlights the first character of the pattern.
+Multiline patterns get a single marker.
 This works before the language server attaches. Choose a mode in your
 `init.lua` before opening a SumSpec file.
 
 ```lua
-vim.g.sumspec_transition_backgrounds = "first" -- default
+vim.g.sumspec_transition_backgrounds = "space" -- default
+-- vim.g.sumspec_transition_backgrounds = "first" -- first character
 -- vim.g.sumspec_transition_backgrounds = "full" -- entire patterns
 -- vim.g.sumspec_transition_backgrounds = false  -- disabled
 ```

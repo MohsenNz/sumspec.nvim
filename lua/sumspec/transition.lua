@@ -91,7 +91,8 @@ local function tokenize(lines)
   return tokens
 end
 
-local function paint(bufnr, tokens)
+local function paint(bufnr, lines)
+  local tokens = tokenize(lines)
   local function text(index)
     return tokens[index] and tokens[index].text or ""
   end
@@ -202,8 +203,8 @@ local function paint(bufnr, tokens)
   local mode = vim.g.sumspec_transition_backgrounds
   local full = mode == "full" or mode == true or mode == 1
 
-  local function mark(start, end_col, group)
-    api.nvim_buf_set_extmark(bufnr, namespace, start.row, start.first, {
+  local function mark(row, col, end_col, group)
+    api.nvim_buf_set_extmark(bufnr, namespace, row, col, {
       end_col = end_col,
       hl_group = group,
       priority = vim.hl.priorities.semantic_tokens + 4,
@@ -212,9 +213,13 @@ local function paint(bufnr, tokens)
 
   local function highlight(first, after, group)
     if not full then
-      -- Every pattern starts with an ASCII name, digit or delimiter.
       local start = tokens[first]
-      mark(start, start.first + 1, group)
+      local row, col = start.row, start.first
+      -- Extmark columns are zero-based, Lua string indices are one-based.
+      if mode ~= "first" and col > 0 and lines[row + 1]:sub(col, col):match("%s") then
+        col = col - 1
+      end
+      mark(row, col, col + 1, group)
       return
     end
 
@@ -225,7 +230,7 @@ local function paint(bufnr, tokens)
       while last < after and tokens[last].row == start.row do
         last = last + 1
       end
-      mark(start, tokens[last - 1].last, group)
+      mark(start.row, start.first, tokens[last - 1].last, group)
       first = last
     end
   end
@@ -294,7 +299,7 @@ end
 
 local function refresh(bufnr)
   api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
-  paint(bufnr, tokenize(api.nvim_buf_get_lines(bufnr, 0, -1, false)))
+  paint(bufnr, api.nvim_buf_get_lines(bufnr, 0, -1, false))
 end
 
 local function buffer_group(bufnr)
