@@ -1,5 +1,5 @@
 " Vim syntax file for SumSpec. The language is defined in the sumspec
-" repository: spec/spec-v1.md and spec/grammar.ebnf.
+" repository: spec/sumspec.md and spec/grammar.ebnf.
 "
 " A fallback: the language server's semantic tokens colour the names by
 " what they are and override this once it attaches. This file colours a
@@ -56,9 +56,17 @@ syntax keyword sumspecKeyword by not and or in each
 syntax match sumspecNumber '\<\d\+\%(\.\d\+\)\=\>'
 syntax region sumspecString start=+"+ end=+"+ oneline
 
-" A comma separates the arguments of a named pattern: Selected(at, x).
+" Commas separate inputs, bindings and named pattern arguments.
 " The + and - operators also prefix keyed updates: +L[k](...) and -L[k].
-syntax match sumspecOperator '::\|->\|=>\|//\|>>\|==\|!=\|<=\|>=\|[-|*+=<>/,'']'
+syntax match sumspecOperator '\.\\\|::\|->\|=>\|//\|>>\|==\|!=\|<=\|>=\|[-|*+=<>/,'']'
+
+" A single colon introduces the positional bindings. Stop at the first
+" transition so names on either side of the arrow keep their own colours.
+syntax region sumspecInputBindings matchgroup=sumspecOperator
+      \ start=':\%(:\)\@!' end='::' end='^\s*$'
+      \ contains=sumspecInputName,sumspecOperator,sumspecComment
+syntax match sumspecInputName contained '\<\l\w*'
+syntax match sumspecOperator contained '\<_\>'
 
 " A guard, from // up to its ->: dimmed, so the source and target stand
 " out. Its words and a comment keep their colours. A blank line ends a
@@ -75,6 +83,7 @@ highlight default link sumspecType Type
 highlight default link sumspecVariant Constant
 highlight default link sumspecEvent Function
 highlight default link sumspecNaming Identifier
+highlight default link sumspecInputName sumspecNaming
 highlight default link sumspecQualifier Include
 highlight default link sumspecQualifiedType sumspecType
 highlight default link sumspecQualifiedEvent sumspecEvent
