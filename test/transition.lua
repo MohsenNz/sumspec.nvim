@@ -29,6 +29,25 @@ local function marks()
 end
 
 edit({
+  "press :: App(",
+  "  State.Off",
+  ") // ready -> State.On",
+  "  // otherwise -> App(",
+  "    State.Waiting)",
+  "change :: App => Count * Name -> -Items[i] => Items[j] -> Count",
+})
+local initials = {
+  { 1, "A", source }, { 3, "S", target }, { 4, "A", target },
+  { 6, "C", source }, { 6, "-", target }, { 6, "I", source }, { 6, "C", target },
+}
+equal(marks(), initials)
+vim.g.sumspec_transition_backgrounds = "first"
+api.nvim_exec_autocmds("TextChanged", { buffer = 0 })
+equal(marks(), initials)
+
+vim.cmd("bwipeout!")
+vim.g.sumspec_transition_backgrounds = "full"
+edit({
   "__init :: App(State.Off)",
   "press .\\ Action . x :: App(State.Off) -> App(State.On) -- :: Fake -> Fake",
   "  :: App / Items[each #key] => State.On * Count#n // n > 0 -> State.Off * Count(n - 1)",

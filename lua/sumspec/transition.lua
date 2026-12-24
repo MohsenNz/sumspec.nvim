@@ -199,20 +199,33 @@ local function paint(bufnr, tokens)
     return next_index
   end
 
-  -- Use one range per occupied line, leaving indentation and comments out
-  -- of the tint. Extmarks take byte columns, just like Lua string indices.
+  local mode = vim.g.sumspec_transition_backgrounds
+  local full = mode == "full" or mode == true or mode == 1
+
+  local function mark(start, end_col, group)
+    api.nvim_buf_set_extmark(bufnr, namespace, start.row, start.first, {
+      end_col = end_col,
+      hl_group = group,
+      priority = vim.hl.priorities.semantic_tokens + 4,
+    })
+  end
+
   local function highlight(first, after, group)
+    if not full then
+      -- Every pattern starts with an ASCII name, digit or delimiter.
+      local start = tokens[first]
+      mark(start, start.first + 1, group)
+      return
+    end
+
+    -- One range per occupied line, excluding indentation and comments.
     while first < after do
       local start = tokens[first]
       local last = first + 1
       while last < after and tokens[last].row == start.row do
         last = last + 1
       end
-      api.nvim_buf_set_extmark(bufnr, namespace, start.row, start.first, {
-        end_col = tokens[last - 1].last,
-        hl_group = group,
-        priority = vim.hl.priorities.semantic_tokens + 4,
-      })
+      mark(start, tokens[last - 1].last, group)
       first = last
     end
   end
