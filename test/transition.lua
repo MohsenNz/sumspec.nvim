@@ -50,6 +50,12 @@ equal(marks(), initials)
 
 vim.g.sumspec_transition_backgrounds = "space"
 api.nvim_buf_set_lines(0, 0, -1, false, {
+  "e", [[  .\ X . x]], "  :: A", "  => B", "  => C", "  // x >= 10", "  -> D",
+})
+api.nvim_exec_autocmds("TextChanged", { buffer = 0 })
+equal(marks(), { { 4, " ", source }, { 5, " ", source }, { 7, " ", target } })
+
+api.nvim_buf_set_lines(0, 0, -1, false, {
   "press ::App->State",
   "next ::",
   "Start ->",
@@ -94,6 +100,7 @@ edit({
   "  :: Commerce -> Commerce",
   [[choose .\ core.State.Ready.choice :: X -> Y]],
   [[skip .\ Flag . _ :: X -> Y]],
+  "move :: App => A * X => B * Y => C * Z -> D",
 })
 equal(marks(), {
   { 2, "App(State.Off)", source }, { 2, "App(State.On)", target },
@@ -111,6 +118,7 @@ equal(marks(), {
   { 24, "Commerce", source }, { 24, "Commerce", target },
   { 25, "X", source }, { 25, "Y", target },
   { 26, "X", source }, { 26, "Y", target },
+  { 27, "A * X", source }, { 27, "B * Y", source }, { 27, "C * Z", source }, { 27, "D", target },
 })
 
 local function syntax(row, text, group)

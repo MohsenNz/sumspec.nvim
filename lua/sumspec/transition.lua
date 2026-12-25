@@ -259,6 +259,10 @@ local function paint(bufnr, lines)
       return index
     end
     local delimiter = text(next_index)
+    if shared and delimiter == "=>" then
+      highlight(index, next_index, source)
+      return next_index
+    end
     if delimiter ~= "->" and delimiter ~= "//" then
       return next_index
     end
