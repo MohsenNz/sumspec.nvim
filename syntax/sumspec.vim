@@ -71,7 +71,8 @@ syntax match sumspecOperator contained '\<_\>'
 " A guard, from // up to its ->: dimmed, so the source and target stand
 " out. Its words and a comment keep their colours. A blank line ends a
 " guard with no -> (a parse error).
-syntax region sumspecGuard matchgroup=sumspecOperator start='//' end='\ze->' end='^\s*$' keepend contains=sumspecKeyword,sumspecOtherwise,sumspecListLength,sumspecComment
+syntax match sumspecPredicate '\<\%(\l\w*\.\)\=\l\w*\ze\s*('
+syntax region sumspecGuard matchgroup=sumspecOperator start='//' end='\ze->' end='^\s*$' keepend contains=sumspecPredicate,sumspecKeyword,sumspecOtherwise,sumspecListLength,sumspecComment
 syntax match sumspecListLength contained '\%([a-z][a-zA-Z0-9_]*\.\)\@<=len\>'
 syntax match sumspecOtherwise contained '\%(//\_s*\)\@<=\<otherwise\>\ze\_s*->'
 
@@ -94,6 +95,7 @@ highlight default link sumspecNumber Number
 highlight default link sumspecString String
 highlight default link sumspecOperator Operator
 highlight default link sumspecGuard Comment
+highlight default link sumspecPredicate Function
 highlight default link sumspecOtherwise Keyword
 highlight default link sumspecAnnotationArgs Comment
 highlight default link sumspecArgBrackets sumspecAnnotationArgs
